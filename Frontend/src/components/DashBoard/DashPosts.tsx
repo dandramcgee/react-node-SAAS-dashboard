@@ -4,11 +4,7 @@ import { useAppSelector } from '../../store/storeHooks';
 import { Button, Modal, Table } from 'flowbite-react';
 import { Link } from 'react-router-dom';
 import { HiOutlineExclamationCircle } from 'react-icons/hi';
-
-interface ValidationError {
-    message: string;
-    errors: Record<string, string[]>;
-}
+import { handleAxiosError } from '../../utils/utils';
 
 type Post = {
     _id: string;
@@ -42,14 +38,8 @@ const DashPosts = () => {
                     setShowMore(true);
                 }
             } catch (error) {
-                if (axios.isAxiosError<ValidationError, Record<string, unknown>>(error)) {
-                    // dispatch(updateUserFailure(error.response?.data.message));
-                    console.log(error.response?.data.message);
-                } else {
-                    const err = error as Error;
-                    // dispatch(updateUserFailure(err.message));
-                    console.log(err.message);
-                }
+                const err = await handleAxiosError(error);
+                console.log(err);
             }
         };
         setPageNo((prev) => prev + 1);
@@ -67,14 +57,8 @@ const DashPosts = () => {
                 setShowMore(true);
             }
         } catch (error) {
-            if (axios.isAxiosError<ValidationError, Record<string, unknown>>(error)) {
-                // dispatch(updateUserFailure(error.response?.data.message));
-                console.log(error.response?.data.message);
-            } else {
-                const err = error as Error;
-                // dispatch(updateUserFailure(err.message));
-                console.log(err.message);
-            }
+            const err = await handleAxiosError(error);
+            console.log(err);
         }
     };
 
@@ -85,14 +69,8 @@ const DashPosts = () => {
             await axios.delete(`/api/v1/post/deletepost/${postId}/${currentUser?._id}`);
             setUserPosts((prev) => prev.filter((post) => post._id !== postId));
         } catch (error) {
-            if (axios.isAxiosError<ValidationError, Record<string, unknown>>(error)) {
-                // dispatch(updateUserFailure(error.response?.data.message));
-                console.log(error.response?.data.message);
-            } else {
-                const err = error as Error;
-                // dispatch(updateUserFailure(err.message));
-                console.log(err.message);
-            }
+            const err = await handleAxiosError(error);
+            console.log(err);
         }
     };
 
