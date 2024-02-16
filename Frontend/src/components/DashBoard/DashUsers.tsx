@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useAppSelector } from '../../store/storeHooks';
-import { Button, Modal, Table } from 'flowbite-react';
+import { Button, Modal, Spinner, Table } from 'flowbite-react';
 import { HiOutlineExclamationCircle } from 'react-icons/hi';
 import { handleAxiosError } from '../../utils/utils';
 import { FaCheck } from 'react-icons/fa6';
@@ -21,6 +21,7 @@ type Users = {
 
 const DashUsers = () => {
     const { currentUser } = useAppSelector((state) => state.user);
+    const [loading, setLoading] = useState<boolean>(true);
     const [users, setUsers] = useState<Users[]>([]);
     const [showMore, setShowMore] = useState<boolean>(true);
     const [showModal, setShowModal] = useState<boolean>(false);
@@ -28,6 +29,7 @@ const DashUsers = () => {
 
     useEffect(() => {
         const fetchPosts = async () => {
+            setLoading(true);
             try {
                 const { data } = await axios(`/api/v1/user/getusers`);
                 setUsers(data.data.users);
@@ -36,9 +38,11 @@ const DashUsers = () => {
                 } else {
                     setShowMore(true);
                 }
+                setLoading(false);
             } catch (error) {
                 const err = await handleAxiosError(error);
                 console.log(err);
+                setLoading(false);
             }
         };
         fetchPosts();
@@ -71,6 +75,14 @@ const DashUsers = () => {
             console.log(err);
         }
     };
+
+    if (loading) {
+        return (
+            <div className='grid w-full min-h-screen place-content-center'>
+                <Spinner size={'xl'} />
+            </div>
+        );
+    }
 
     return (
         <div className='p-3 overflow-x-scroll table-auto md:mx-auto scrollbar scrollbar-track-slate-100 scrollbar-thumb-slate-300 dark:scrollbar-track-slate-700 dark:scrollbar-thumb-slate-500'>
